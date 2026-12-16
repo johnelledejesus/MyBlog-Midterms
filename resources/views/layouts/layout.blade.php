@@ -12,6 +12,8 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    @vite('resources/js/app.js')
+    
     <style>
         body {
             background-color: #fff5f7;
@@ -131,7 +133,7 @@
         <div class="container">
 
             <a class="navbar-brand" href="/users">
-                 Gossip Girl <span style="font-size: 16px;">✧</span>
+                Gossip Girl <span style="font-size: 16px;">✧</span>
                 <div class="tagline">You know you want to know.</div>
             </a>
 
@@ -156,6 +158,11 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('blogs/create') ? 'active' : '' }}"
                            href="/blogs/create">Write a Blog</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('trash') ? 'active' : '' }}"
+                           href="{{ route('trash.index') }}">Trash</a>
                     </li>
 
                 </ul>

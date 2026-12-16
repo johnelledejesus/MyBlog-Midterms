@@ -88,4 +88,17 @@ class UserPageController extends Controller
         return redirect()->route('users.index')
             ->with('success', 'User successfully updated!');
     }
+
+    // Move a user to Trash
+    public function deleteUser($id)
+    {
+    $user = User::findOrFail($id);
+
+    $user->delete();
+
+    return redirect()
+        ->route('users.index')
+        ->with('success', 'User moved to Trash successfully!');
+    }
+
 }
