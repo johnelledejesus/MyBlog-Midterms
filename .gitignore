@@ -12,3 +12,5 @@
 /storage/framework/views/*
 /storage/framework/testing/*
 /storage/logs/*
+/storage/framework/*
+!/storage/framework/.gitignore

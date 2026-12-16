@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'name',
         'email',
@@ -22,5 +25,11 @@ class User extends Model
     public function status()
     {
         return $this->belongsTo(Status::class);
+    }
+
+    // One user can write many comments
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
     }
 }

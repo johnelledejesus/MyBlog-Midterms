@@ -18,66 +18,46 @@
 
     </div>
 
-    {{-- Success Message --}}
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
     {{-- Search and Filter --}}
     <form action="{{ route('users.index') }}" method="GET" class="mb-4">
 
         <div class="row g-2">
 
             <div class="col-md-6">
-
                 <input
                     type="text"
                     name="q"
                     class="form-control"
                     placeholder="Search name or email..."
-                    value="{{ request('q') }}"
-                >
-
+                    value="{{ request('q') }}">
             </div>
 
             <div class="col-md-4">
-
                 <select name="status_id" class="form-select">
 
                     <option value="">All Statuses</option>
 
                     @foreach($statuses as $status)
-
-                        <option value="{{ $status->id }}"
-                            {{ request('status_id') == $status->id ? 'selected' : '' }}>
-
-                            {{ $status->name }}
-
-                        </option>
-
+                    <option value="{{ $status->id }}"
+                        {{ request('status_id') == $status->id ? 'selected' : '' }}>
+                        {{ $status->name }}
+                    </option>
                     @endforeach
 
                 </select>
-
             </div>
 
             <div class="col-md-2">
-
                 <button type="submit" class="btn btn-pink w-100">
                     Search
                 </button>
-
             </div>
 
         </div>
 
         <a href="{{ route('users.index') }}"
-           class="text-decoration-none small">
-
+            class="text-decoration-none small">
             Reset filters
-
         </a>
 
     </form>
@@ -90,7 +70,6 @@
             <table class="table table-hover align-middle mb-0">
 
                 <thead class="table-light">
-
                     <tr>
                         <th>Name</th>
                         <th>Email</th>
@@ -98,77 +77,84 @@
                         <th>Blogs</th>
                         <th>Action</th>
                     </tr>
-
                 </thead>
 
                 <tbody>
 
                     @forelse($users as $user)
 
-                        <tr>
+                    <tr>
 
-                            <td>{{ $user->name }}</td>
+                        <td>{{ $user->name }}</td>
 
-                            <td>{{ $user->email }}</td>
+                        <td>{{ $user->email }}</td>
 
-                            {{-- Status Badge --}}
-                            <td>
+                        {{-- Status Badge --}}
+                        <td>
 
-                                @if($user->status)
+                            @if($user->status)
 
-                                    @if($user->status->name == 'Active')
+                                @if($user->status->name == 'Active')
 
-                                        <span class="badge badge-active">
-                                            Active
-                                        </span>
-
-                                    @else
-
-                                        <span class="badge badge-inactive">
-                                            {{ $user->status->name }}
-                                        </span>
-
-                                    @endif
+                                <span class="badge rounded-pill px-3 py-2"
+                                    style="background-color: #F8E8ED; color: #873B57; border: 1px solid #BD6685;">
+                                    Active
+                                </span>
 
                                 @else
 
-                                    <span class="badge badge-no-status">
-                                        No status
-                                    </span>
+                                <span class="badge rounded-pill px-3 py-2"
+                                    style="background-color: #FFF5F7; color: #784457; border: 1px solid #F0DCE3;">
+                                    {{ $user->status->name }}
+                                </span>
 
                                 @endif
 
-                            </td>
+                            @else
 
-                            {{-- Blog Count --}}
-                            <td>{{ $user->blogs_count }}</td>
+                            <span class="badge rounded-pill px-3 py-2"
+                                style="background-color: #F0DCE3; color: #493640;">
+                                No status
+                            </span>
 
-                            {{-- Edit Button --}}
-                            <td>
+                            @endif
 
-                                <a href="{{ route('users.edit', $user->id) }}"
-                                   class="btn btn-sm btn-outline-pink">
+                        </td>
 
-                                    Edit
+                        {{-- Blog Count --}}
+                        <td>{{ $user->blogs_count }}</td>
 
-                                </a>
+                        {{-- Action Buttons --}}
+                        <td>
 
-                            </td>
+                            <a href="{{ route('users.edit', $user->id) }}"
+                                class="btn btn-sm btn-outline-pink">
+                                Edit
+                            </a>
 
-                        </tr>
+                            <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteConfirmationModal"
+                                data-delete-url="{{ route('users.destroy', $user->id) }}"
+                                data-delete-title="Delete User"
+                                data-delete-message="Are you sure you want to move this user to Trash? You can restore this user later."
+                                data-delete-button="Move to Trash">
+                                Delete
+                            </button>
+
+                        </td>
+
+                    </tr>
 
                     @empty
 
-                        <tr>
-
-                            <td colspan="5"
-                                class="text-center text-muted py-4">
-
-                                No users found.
-
-                            </td>
-
-                        </tr>
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted py-4">
+                            No users found.
+                        </td>
+                    </tr>
 
                     @endforelse
 
@@ -182,11 +168,12 @@
 
     {{-- Pagination --}}
     <div class="mt-4">
-
         {{ $users->links('pagination::bootstrap-5') }}
-
     </div>
 
 </div>
+
+{{-- Reusable Delete Confirmation Modal --}}
+@include('partials.delete-confirmation')
 
 @endsection
