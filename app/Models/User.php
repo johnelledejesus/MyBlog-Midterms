@@ -8,11 +8,19 @@ class User extends Model
 {
     protected $fillable = [
         'name',
-        'email'
+        'email',
+        'status_id'
     ];
 
+    // One user can have many blogs
     public function blogs()
     {
         return $this->hasMany(Blog::class);
+    }
+
+    // One user belongs to one status
+    public function status()
+    {
+        return $this->belongsTo(Status::class);
     }
 }
