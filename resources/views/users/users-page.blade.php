@@ -2,84 +2,191 @@
 
 @section('content')
 
-    <h2 class="mb-2">Spotted: The Inner Circle</h2>
-    <p class="text-muted mb-4">
-        New faces, familiar names, and stories waiting to unfold. 
-        Let's see who's on the list.
-    </p>
+<div class="container py-4">
 
-    <!-- Add User Form -->
-    <form action="/users" method="POST" class="mb-5">
+    {{-- Page Header --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-        @csrf
-
-        <h3 class="mb-3">A New Name on the List?</h3>
-
-        <div class="mb-3">
-            <label class="form-label">Name</label>
-            <input type="text" name="name" class="form-control"
-                placeholder="What's your name, darling?"
-                value="{{ old('name') }}">
-
-            @error('name')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+        <div>
+            <h2>Users</h2>
+            <p class="text-muted">Manage registered users.</p>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control"
-                placeholder="Your little inbox secret..."
-                value="{{ old('email') }}">
+        <a href="{{ route('users.create') }}" class="btn btn-pink">
+            + Add User
+        </a>
 
-            @error('email')
-                <small class="text-danger">{{ $message }}</small>
-            @enderror
+    </div>
+
+    {{-- Success Message --}}
+    @if(session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Search and Filter --}}
+    <form action="{{ route('users.index') }}" method="GET" class="mb-4">
+
+        <div class="row g-2">
+
+            <div class="col-md-6">
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Search name or email..."
+                    value="{{ request('q') }}"
+                >
+
+            </div>
+
+            <div class="col-md-4">
+
+                <select name="status_id" class="form-select">
+
+                    <option value="">All Statuses</option>
+
+                    @foreach($statuses as $status)
+
+                        <option value="{{ $status->id }}"
+                            {{ request('status_id') == $status->id ? 'selected' : '' }}>
+
+                            {{ $status->name }}
+
+                        </option>
+
+                    @endforeach
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2">
+
+                <button type="submit" class="btn btn-pink w-100">
+                    Search
+                </button>
+
+            </div>
+
         </div>
 
-        <button type="submit" class="btn btn-pink">
-            Add to the Circle
-        </button>
+        <a href="{{ route('users.index') }}"
+           class="text-decoration-none small">
+
+            Reset filters
+
+        </a>
 
     </form>
 
-    <!-- Users Table -->
-    <h3 class="mb-2">The Guest List</h3>
-    <p class="text-muted mb-3">
-        Every name has a story. And darling, we love a good story.
-    </p>
+    {{-- Users Table --}}
+    <div class="card border-0 shadow-sm">
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover">
+        <div class="table-responsive">
 
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Blogs</th>
-                </tr>
-            </thead>
+            <table class="table table-hover align-middle mb-0">
 
-            <tbody>
-                @forelse($users as $user)
+                <thead class="table-light">
+
                     <tr>
-                        <td>{{ $user->name }}</td>
-                        <td>{{ $user->email }}</td>
-                        <td>
-                            {{ $user->blogs_count }}
-                            {{ $user->blogs_count == 1 ? 'story' : 'stories' }}
-                        </td>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Blogs</th>
+                        <th>Action</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="text-center text-muted">
-                            Well, well. Looks like nobody's made the list yet.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
 
-        </table>
+                </thead>
+
+                <tbody>
+
+                    @forelse($users as $user)
+
+                        <tr>
+
+                            <td>{{ $user->name }}</td>
+
+                            <td>{{ $user->email }}</td>
+
+                            {{-- Status Badge --}}
+                            <td>
+
+                                @if($user->status)
+
+                                    @if($user->status->name == 'Active')
+
+                                        <span class="badge badge-active">
+                                            Active
+                                        </span>
+
+                                    @else
+
+                                        <span class="badge badge-inactive">
+                                            {{ $user->status->name }}
+                                        </span>
+
+                                    @endif
+
+                                @else
+
+                                    <span class="badge badge-no-status">
+                                        No status
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                            {{-- Blog Count --}}
+                            <td>{{ $user->blogs_count }}</td>
+
+                            {{-- Edit Button --}}
+                            <td>
+
+                                <a href="{{ route('users.edit', $user->id) }}"
+                                   class="btn btn-sm btn-outline-pink">
+
+                                    Edit
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No users found.
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
     </div>
+
+    {{-- Pagination --}}
+    <div class="mt-4">
+
+        {{ $users->links('pagination::bootstrap-5') }}
+
+    </div>
+
+</div>
 
 @endsection
